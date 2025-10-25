@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Timeless Portraits</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .file-input-container {
+            position: relative;
+            width: 100%;
+            height: 16rem; /* 256px */
+            border: 2px dashed #4b5563;
+            border-radius: 0.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: border-color 0.3s, background-color 0.3s;
+            overflow: hidden;
+        }
+        .file-input-container:hover {
+            border-color: #6b7280;
+            background-color: #1f2937;
+        }
+        .file-input {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+        .file-input-label {
+            text-align: center;
+            color: #9ca3af;
+        }
+        .image-preview {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 0.5rem;
+            display: none;
+        }
+        #loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #6366f1;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white antialiased">
+
+    <div class="container mx-auto px-4 py-8 md:py-12 max-w-4xl">
+        <!-- Header -->
+        <header class="text-center mb-10">
+            <h1 class="text-4xl md:text-5xl font-bold tracking-tight bg-gradient-to-r from-indigo-400 to-cyan-400 text-transparent bg-clip-text">
+                Timeless Portraits
+            </h1>
+            <p class="mt-4 text-lg text-gray-400 max-w-2xl mx-auto">
+                Upload two photos to create a one-of-a-kind memory. See yourself hug your younger self, or pose for a classic portrait with an ancestor.
+            </p>
+        </header>
+
+        <!-- Image Upload Section -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+            <!-- Photo A -->
+            <div class="flex flex-col items-center">
+                <h2 class="text-2xl font-semibold mb-4 text-gray-200">Photo 1 (e.g., You Now)</h2>
+                <div class="file-input-container bg-gray-800">
+                    <input type="file" id="photo-a" class="file-input" accept="image/*">
+                    <label for="photo-a" class="file-input-label flex flex-col items-center">
+                        <svg class="w-12 h-12 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                        <span>Click to upload</span>
+                        <span class="text-xs mt-1">PNG, JPG up to 10MB</span>
+                    </label>
+                    <img id="preview-a" class="image-preview" alt="Preview of photo 1">
+                </div>
+            </div>
+
+            <!-- Photo B -->
+            <div class="flex flex-col items-center">
+                <h2 class="text-2xl font-semibold mb-4 text-gray-200">Photo 2 (e.g., You Then)</h2>
+                <div class="file-input-container bg-gray-800">
+                    <input type="file" id="photo-b" class="file-input" accept="image/*">
+                    <label for="photo-b" class="file-input-label flex flex-col items-center">
+                        <svg class="w-12 h-12 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                        <span>Click to upload</span>
+                        <span class="text-xs mt-1">PNG, JPG up to 10MB</span>
+                    </label>
+                    <img id="preview-b" class="image-preview" alt="Preview of photo 2">
+                </div>
+            </div>
+        </div>
+        
+        <!-- Error Message -->
+        <div id="error-message" class="hidden text-center bg-red-900/50 border border-red-700 text-red-300 px-4 py-3 rounded-lg relative mb-6" role="alert">
+            <span class="block sm:inline"></span>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row justify-center gap-4 mb-10">
+            <button id="generate-hug-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transform transition-transform duration-200 hover:scale-105 disabled:bg-gray-600 disabled:cursor-not-allowed disabled:scale-100">
+                Create a Hug
+            </button>
+            <button id="generate-portrait-btn" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transform transition-transform duration-200 hover:scale-105 disabled:bg-gray-600 disabled:cursor-not-allowed disabled:scale-100">
+                Create Classic Portrait
+            </button>
+        </div>
+
+        <!-- Result Section -->
+        <div id="result-section" class="text-center hidden">
+            <h2 class="text-3xl font-bold mb-6 text-gray-200">Your Timeless Moment</h2>
+            <div class="flex justify-center items-center flex-col">
+                 <!-- Loading Indicator -->
+                <div id="loader-container" class="flex justify-center items-center flex-col text-gray-400 mb-4 hidden">
+                    <div id="loader"></div>
+                    <p class="mt-4 text-lg">Creating your memory... Please wait, this can take a moment.</p>
+                </div>
+                <div id="result-image-container" class="bg-gray-800 p-2 rounded-lg shadow-2xl max-w-2xl w-full">
+                    <img id="result-image" class="rounded-md w-full" alt="Generated timeless portrait">
+                </div>
+                <a id="download-btn" href="#" download="timeless-portrait.png" class="mt-6 bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transform transition-transform duration-200 hover:scale-105 hidden">
+                    Download Image
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // DOM Elements
+        const photoAInput = document.getElementById('photo-a');
+        const photoBInput = document.getElementById('photo-b');
+        const previewA = document.getElementById('preview-a');
+        const previewB = document.getElementById('preview-b');
+        const generateHugBtn = document.getElementById('generate-hug-btn');
+        const generatePortraitBtn = document.getElementById('generate-portrait-btn');
+        const resultSection = document.getElementById('result-section');
+        const resultImage = document.getElementById('result-image');
+        const loaderContainer = document.getElementById('loader-container');
+        const downloadBtn = document.getElementById('download-btn');
+        const errorMessageDiv = document.getElementById('error-message');
+        const resultImageContainer = document.getElementById('result-image-container');
+
+        // Data store for base64 images
+        const photoStore = { a: null, b: null };
+
+        // Helper function to read file and update preview
+        function handleImageUpload(input, preview, key) {
+            input.addEventListener('change', (event) => {
+                const file = event.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        preview.src = e.target.result;
+                        preview.style.display = 'block';
+                        photoStore[key] = {
+                            data: e.target.result.split(',')[1],
+                            type: file.type
+                        };
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+
+        handleImageUpload(photoAInput, previewA, 'a');
+        handleImageUpload(photoBInput, previewB, 'b');
+
+        function showError(message) {
+            errorMessageDiv.querySelector('span').textContent = message;
+            errorMessageDiv.classList.remove('hidden');
+        }
+
+        function hideError() {
+            errorMessageDiv.classList.add('hidden');
+        }
+
+        // Main generation function
+        async function generateImage(promptType) {
+            hideError();
+            if (!photoStore.a || !photoStore.b) {
+                showError('Please upload both photos to continue.');
+                return;
+            }
+
+            // UI updates for loading state
+            setLoading(true);
+
+            try {
+                // Call our OWN backend API, not Google's directly
+                const response = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        imageA: photoStore.a,
+                        imageB: photoStore.b,
+                        promptType: promptType // 'hug' or 'portrait'
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorResult = await response.json();
+                    throw new Error(errorResult.error || 'The server returned an error.');
+                }
+
+                const result = await response.json();
+                
+                if (result.base64Data) {
+                    const imageUrl = `data:image/png;base64,${result.base64Data}`;
+                    resultImage.src = imageUrl;
+                    downloadBtn.href = imageUrl;
+                    resultImageContainer.classList.remove('hidden');
+                    downloadBtn.classList.remove('hidden');
+                } else {
+                    throw new Error('No image data was returned from the server.');
+                }
+
+            } catch (error) {
+                console.error('Error generating image:', error);
+                showError(`An error occurred: ${error.message}. Please try again later.`);
+            } finally {
+                setLoading(false);
+            }
+        }
+        
+        function setLoading(isLoading) {
+            if (isLoading) {
+                generateHugBtn.disabled = true;
+                generatePortraitBtn.disabled = true;
+                resultSection.classList.remove('hidden');
+                loaderContainer.classList.remove('hidden');
+                resultImageContainer.classList.add('hidden');
+                downloadBtn.classList.add('hidden');
+            } else {
+                generateHugBtn.disabled = false;
+                generatePortraitBtn.disabled = false;
+                loaderContainer.classList.add('hidden');
+            }
+        }
+
+        // Attach event listeners to buttons
+        generateHugBtn.addEventListener('click', () => generateImage('hug'));
+        generatePortraitBtn.addEventListener('click', () => generateImage('portrait'));
+
+    </script>
+</body>
+</html>
+

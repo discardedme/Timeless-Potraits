@@ -1,0 +1,6 @@
+{
+  "name": "timeless-portraits-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "API backend for Timeless Portraits app. Tells Vercel this is a Node.js project."
+}
