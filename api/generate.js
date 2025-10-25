@@ -15,7 +15,11 @@ export default async function handler(request, response) {
         }
 
         // 2. Get the data from the frontend's request
-        const { imageA, imageB, promptType } = await request.json();
+        // --- THIS IS THE FIX ---
+        // Vercel's functions use `request.body`, not `request.json()`
+        const { imageA, imageB, promptType } = request.body; 
+        // --- END OF FIX ---
+
         if (!imageA || !imageB || !promptType) {
             return response.status(400).json({ error: 'Missing required fields: imageA, imageB, or promptType.' });
         }
@@ -82,3 +86,4 @@ export default async function handler(request, response) {
         return response.status(500).json({ error: error.message || 'An internal server error occurred.' });
     }
 }
+
